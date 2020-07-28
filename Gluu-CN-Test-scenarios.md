@@ -103,3 +103,6 @@ curl -k -u '0008-b30eee0f-b83e-40b0-bf43-899429f80889:b2JHMVNGOWNRVFpQM2xVb0NRYW
 ``` 
 - If the client attempted to authenticate via the Authorization request header field.  
   - response: the authorization server MUST respond with an HTTP 401 
+
+#### Test Paths
+- Coming up...
