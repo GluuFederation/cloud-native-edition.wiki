@@ -255,7 +255,7 @@ curl -k https://demoexample.gluu.org/oxauth/restv1/token \
     "pct": "0b598193-11cb-4926-9e4c-cc7c95e6ce37_CB14.8C6B.E2B2.46CD.53B2.CBEF.C50E.9FE9"
 }
 ```
-- Use the `access_token` to request for a resource. e.g As is in expected results
+- Use the `access_token` to request for a resource. e.g As is in [expected results](#expected-results-2)
 
 #### References.
 - [Oxtrust API guide](https://gluu.org/docs/oxtrust-api/4.1/)
