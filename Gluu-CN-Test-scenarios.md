@@ -4,10 +4,10 @@ There needs to be a way to test almost all - if not all - scenarios that are pos
 - Responsible for authentication.
 
 #### Expected results
- - Successful login -> oxtrust Admin panel - `/identity`
- - Steps:
-   - Navigate to FQDN used. e.g demoexample.gluu.org
-   - Login as admin with `username`:`password`
+- Successful authentication returns an access token
+- Steps:
+  - Request access token from authorization server 
+  - Authenticate the request with client credentials
 
 #### Posible points of failure:
  - Wrong username
@@ -92,6 +92,7 @@ curl -k -u '0008-b30eee0f-b83e-40b0-bf43-899429f80889:b2JHMVNGOWNRVFpQM2xVb0NRYW
 #### Possible points of failure
 
 - Using invalid URL
+  - response: 404
 - Using invalid `api_test_client_id` 
 - Using invalid `api_test_client_secret`
 - Error message when these are encountered
