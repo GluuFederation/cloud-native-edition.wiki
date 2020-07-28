@@ -108,5 +108,154 @@ curl -k -u '0008-b30eee0f-b83e-40b0-bf43-899429f80889:b2JHMVNGOWNRVFpQM2xVb0NRYW
 #### Test Paths
 - Coming up...
 
+### UMA Mode
+
+#### Expected results.
+- Successful retrieval of `groups` using the API endpoint and the generated token.
+
+`request`
+```
+curl -k -H 'Authorization: Bearer d01cdc70-6519-4118-89bb-9ee1748acdd1_D8F4.E104.D094.6B62.79E0.6F8E.FB55.0509' \
+    https://demoexample.gluu.org/identity/restv1/api/v1/groups
+
+```
+
+`response`
+```
+[
+    {
+        "status": "ACTIVE",
+        "displayName": "Gluu Manager Group",
+        "description": "This group is for administrative purpose, with full acces to users",
+        "members": [
+            "inum=04f0d0e9-a609-4a0a-9580-ebd981a49a61,ou=people,o=gluu"
+        ],
+        "inum": "60B7",
+        "owner": null,
+        "organization": null,
+        "iname": null
+    }
+]
+
+```
+
+#### Steps
+- First step of `Test Mode` applies here - Enabling via UI.
+- Make a request to oxTrust API
+  - `curl -k -I https://demoexample.gluu.org/identity/restv1/api/v1/groups`
+  - Expected result: Request rejected  
+    output: 
+    ```
+     HTTP/1.1 401 Unauthorized
+     WWW-Authenticate: UMA realm="Authorization required", host_id=demoexample.gluu.org, as_uri=https://demoexample.gluu.org/.well-known/uma2-configuration, ticket=ed5d9fa7-7117-4fc0-85c2-17a064448dc8
+    ```
+
+  - Extract the ticket from `WWW-Authenticate` header.
+  `ticket=ed5d9fa7-7117-4fc0-85c2-17a064448dc8`
+
+- Copy `api-rp.jks` and `api-rp-keys.json` from oxAuth container to a json file.
+  - get `oxauth` pod name and copy the files in the host
+```
+POD=$(kubectl get po -l APP_NAME=oxauth -o jsonpath="{.items[0].metadata.name}")
+kubectl cp $POD:etc/certs/api-rp.jks api-rp.jks && kubectl cp rp-oxauth-6c8ccb4ff6-hmm2l:etc/certs/api-rp-keys.json api-rp-keys.json
+```
+
+- Grab the `kid` of the key value whose algorithm - alg - value is `RS256`
+```
+{
+    "keys": [
+        {
+            "kty": "RSA",
+            "e": "AQAB",
+            "use": "sig",
+            "crv": "",
+            "kid": "777c0619-802c-480d-9432-a5e25f85867a_sig_rs256",
+            "x5c": ["MIIDAzCCAeugAwIBAgIgIoDkhKXYZG5/LDPoUEUBxLpvsUDwL+OEzkAMuMpglzLH6g9dDUyGVEh8iRg=="],
+            "exp": 1606219942910,
+            "alg": "RS256",
+            "n": "r3LItabzy3Lg0SXf_6EZ1oANjyYQ_HCEj-r5cynyD7dnAQdXvkRLVMAby0EAoCaeEo_QkU79BCOY6o2w"
+        }
+    ]
+}
+
+```
+
+- Get the keystore password from k8s `Secret` object
+```
+➜  Gluu Federation kubectl get secret -o yaml | grep api_rp_client_jks_pass
+    api_rp_client_jks_pass: NExhUWpacUdra1pJ
+```
+- Delete `api-rp.pkcs12` if exits
+- Convert `api-rp.jks` to `api-rp.pkcs12`
+```
+keytool -importkeystore \
+    -srckeystore api-rp.jks \
+    -srcstorepass secret  \
+    -srckeypass secret \
+    -srcalias 777c0619-802c-480d-9432-a5e25f85867a_sig_rs256 \   -----> kid
+    -destalias 777c0619-802c-480d-9432-a5e25f85867a_sig_rs256 \  -----> kid
+    -destkeystore api-rp.pkcs12 \
+    -deststoretype PKCS12 \
+    -deststorepass secret \
+    -destkeypass secret
+
+```
+
+- Extract private key pair from `api-rp.pkcs12`. 
+
+`openssl pkcs12 -in api-rp.pkcs12 -nodes -out api-rp.pem -passin pass:secret`
+
+- Prepare data for genrating JWT string
+  - header
+```
+{
+    "typ": "JWT",
+    "alg": "RS256",
+    "kid": "777c0619-802c-480d-9432-a5e25f85867a_sig_rs256"
+}
+
+```
+
+  - payload: Get client id from config backend using the key `oxtrust_requesting_party_client_id`
+```
+➜  Gluu Federation ~ kubectl get cm gluu -o yaml | grep oxtrust_requesting_party_client_id
+  oxtrust_requesting_party_client_id: 1402.46176650-640f-487d-a056-daea8539f027
+```
+  - Create the payload
+Since `jti` value below must be unique, it can be generated using `uuidgen`
+```
+{
+    "iss": "0008-76f0b100-6d68-4f21-96ca-c6e49d30094b",
+    "sub": "0008-76f0b100-6d68-4f21-96ca-c6e49d30094b",
+    "exp": 1575185573,
+    "iat": 1575181565,
+    "jti": "2f1c50c6-0359-4913-b3f9-c17ca93a1b82",
+    "aud": "https://demoexample.gluu.org/oxauth/restv1/token"
+}
+
+```
+
+  - Use the header, payload and private key extracted previously to generate a JWT string.
+- Use the JWT to get token from `https://demoexample.gluu.org/oxauth/restv1/token`
+```
+curl -k https://demoexample.gluu.org/oxauth/restv1/token \
+    -d grant_type='urn:ietf:params:oauth:grant-type:uma-ticket' \
+    -d ticket='ed5d9fa7-7117-4fc0-85c2-17a064448dc8'  \
+    -d client_id='0008-76f0b100-6d68-4f21-96ca-c6e49d30094b' \
+    -d client_assertion_type='urn:ietf:params:oauth:client-assertion-type:jwt-bearer' \
+    -d client_assertion='eyJhbGciOiJSUzI1NiIs.RiLZyW2yYdF4P0QD0oY9zjBfsFwFSpSCRUe.3WnaETMtAIPpXQhry6SYFR1tFv1t4XO14o1qVA' ---->>> JWT string
+    -d scope=`oxtrust-api-read oxtrust-api-write`
+```
+  - Successful response should look like below:-
+```
+{
+    "access_token": "d01cdc70-6519-4118-89bb-9ee1748acdd1_D8F4.E104.D094.6B62.79E0.6F8E.FB55.0509",
+    "token_type": "Bearer",
+    "upgraded": false,
+    "pct": "0b598193-11cb-4926-9e4c-cc7c95e6ce37_CB14.8C6B.E2B2.46CD.53B2.CBEF.C50E.9FE9"
+}
+```
+- Use the `access_token` to request for a resource. e.g As is in expected results
+
 #### References.
 - [Oxtrust API guide](https://gluu.org/docs/oxtrust-api/4.1/)
