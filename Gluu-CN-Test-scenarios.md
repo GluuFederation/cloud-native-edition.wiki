@@ -106,3 +106,6 @@ curl -k -u '0008-b30eee0f-b83e-40b0-bf43-899429f80889:b2JHMVNGOWNRVFpQM2xVb0NRYW
 
 #### Test Paths
 - Coming up...
+
+#### References.
+- [Oxtrust API guide](https://gluu.org/docs/oxtrust-api/4.1/)
