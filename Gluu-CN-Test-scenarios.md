@@ -26,7 +26,7 @@ There needs to be a way to test almost all - if not all - scenarios that are pos
 - Make a request to one of the 'oxtrust' API endpoint using an `access token` from a valid authentication.
  
 ```
-   curl -k -H 'Authorization: Bearer 0d14102c-70e5-485c-8b64-e56f1ecfcf3e' \
+   curl -k -H 'Authorization: Bearer 1876f355-2366-4ac3-b9ee-f224606ed26b' \
     https://demoexample.gluu.org/identity/restv1/api/v1/groups
 
 ```
@@ -258,21 +258,67 @@ curl -k https://demoexample.gluu.org/oxauth/restv1/token \
 - Use the `access_token` to request for a resource. e.g As is in [expected results](#expected-results-2)
 
 #### Test Paths
-- Most of the test paths can be found [references link](#references-1)
+- Most of the test paths can be found [oxtrust-api references link](#references-1)
 
 #### References.
 - [Oxtrust API guide](https://gluu.org/docs/oxtrust-api/4.1/)
 
-## SAML
+## SCIM 
 #### Expected results
+- Send successful requests to SCIM endpoints.
+  - Using the user details below to create a new user.
+
+`input.json`
+```
+{
+    "schemas":["urn:ietf:params:scim:schemas:core:2.0:User"],
+    "userName":"ajsmith",
+    "name":{
+        "familyName":"Smith",
+        "givenName":"Joe"
+    },
+    "displayName":"Average Joe"
+}
+```
+  - Sending a request to SCIM user endpoint `/identity/restv1/scim/v2/Users` to create the above user
+```
+$ curl -H 'Authorization: Bearer ...access token...' -H 'Content-Type: application/scim+json'
+  -d @input.json -o output.json https://demoexample.gluu.org/identity/restv1/scim/v2/Users`
+
+```
+  - Successful request will have the response shown below in `output.json` file
+```
+{
+  "id": "...",
+  "meta": {
+    "created": "...",
+    "lastModified": "...",
+    "location": "https://.../scim/v2/Users/@!..."
+    "resourceType": "User"
+  },
+  "schemas": [ "urn:ietf:params:scim:schemas:core:2.0:User" ],
+  "userName": "ajsmith",
+  "name": {
+    "formatted": "Joe Smith",
+    "familyName": "Smith",
+    "givenName": "Joe"
+  },
+  "displayName": "Average Joe",
+  ...
+}
+
+```
 
 #### steps
+- 
 
 #### Possible points of failure
 
 #### Test paths
 
 #### References
+
+[Gluu Server SCIM docs](https://gluu.org/docs/gluu-server/user-management/scim2)
 
 ## FIDO
 #### Expected results
