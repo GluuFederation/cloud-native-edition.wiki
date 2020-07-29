@@ -283,7 +283,7 @@ curl -k https://demoexample.gluu.org/oxauth/restv1/token \
   - Sending a request to SCIM user endpoint `/identity/restv1/scim/v2/Users` to create the above user
 ```
 $ curl -H 'Authorization: Bearer ...access token...' -H 'Content-Type: application/scim+json'
-  -d @input.json -o output.json https://demoexample.gluu.org/identity/restv1/scim/v2/Users`
+  -d @input.json -o output.json https://demoexample.gluu.org/identity/restv1/scim/v2/Users
 
 ```
   - Successful request will have the response shown below in `output.json` file
@@ -320,10 +320,35 @@ $ curl -H 'Authorization: Bearer ...access token...' -H 'Content-Type: applicati
 - For both modes one can verify the protection scheme by querying `https://demoexample.gluu.org/identity/restv1/scim/v2/ServiceProviderConfig`
 ##### Working with Test Mode
 - Create openID client using Admin credentials in oxtrust UI
-- Request access token 
+- Request access token using `scim_test_client_id` : `client_secret`.  
+These can be obtained from `gluu ConfigMap` and `gluu Secret`.
+```
+➜  Gluu Federation ~ kubectl get cm -o yaml | grep scim_test_client_id       
+    scim_test_client_id: 0008-44a4df82-0bcb-4870-a534-ed3721754e06
+➜  Gluu Federation ~ kubectl get secret -o yaml | grep scim_test_client_secret
+    scim_test_client_secret: 9rR5oJl0YkSF7pNw9FJ2toUT
+```
+  - Request
+```
+➜  Gluu Federation ~ curl -k -u '0008-44a4df82-0bcb-4870-a534-ed3721754e06:9rR5oJl0YkSF7pNw9FJ2toUT' -d grant_type=client_credentials https://demoexample.gluu.org/oxauth/restv1/token
+```
+  - response
+```
+{"access_token":"1999ddf2-9820-42b8-ad97-e096a48e79a0","token_type":"bearer","expires_in":299}
+```
+- Use the token to hit the SCIM endpoints e.g create `Users`
+```
+curl -k -H 'Authorization: Bearer 1999ddf2-9820-42b8-ad97-e096a48e79a0' -H 'Content-Type: application/scim+json' -d @input.json -o output.json https://demoexample.gluu.org/identity/restv1/scim/v2/Users
 
+```
 
 #### Possible points of failure
+- Test mode
+  - Using an invalid `scim_test_client_secret` and invalid `scim_test_client_id`
+  - Using a wrong REST API endpoint
+  - using a different hostname from one configured from time of deployment
+- UMA mode
+  - 
 
 #### Test paths
 
