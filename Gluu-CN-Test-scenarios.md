@@ -70,6 +70,7 @@ There needs to be a way to test almost all - if not all - scenarios that are pos
     api_test_client_secret: b2JHMVNGOWNRVFpQM2xVb0NRYWRYZ3ZT
           f:api_test_client_secret: {}
 ```
+- Make sure to decode the value in secret object
 
 - Use the credentials to authenticate and get a token from Gluu server
 ```
@@ -328,6 +329,8 @@ These can be obtained from `gluu ConfigMap` and `gluu Secret`.
 ➜  Gluu Federation ~ kubectl get secret -o yaml | grep scim_test_client_secret
     scim_test_client_secret: 9rR5oJl0YkSF7pNw9FJ2toUT
 ```
+- Make sure to decode the values in secret
+
   - Request
 ```
 ➜  Gluu Federation ~ curl -k -u '0008-44a4df82-0bcb-4870-a534-ed3721754e06:9rR5oJl0YkSF7pNw9FJ2toUT' -d grant_type=client_credentials https://demoexample.gluu.org/oxauth/restv1/token
