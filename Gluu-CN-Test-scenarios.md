@@ -310,7 +310,18 @@ $ curl -H 'Authorization: Bearer ...access token...' -H 'Content-Type: applicati
 ```
 
 #### steps
-- 
+- Protect SCIM endpoints
+  - Using UMA
+    - Navigate to `Configuration` --> `Organization Configuration` and enable `Scim support` and click Update button
+    - Enable UMA protection mode in `Configuration` --> `Other Custom Scripts` under `UMA RPT policies` TAB enable the `scim_access_policy` script
+  - Using Test mode
+    - Enable Scim support
+    - Enable Test mode protection in `Configuration` --> `JSON Configuration` --> `OxTrust Configuration` set `scimTestMode` property field to true.
+- For both modes one can verify the protection scheme by querying `https://demoexample.gluu.org/identity/restv1/scim/v2/ServiceProviderConfig`
+##### Working with Test Mode
+- Create openID client using Admin credentials in oxtrust UI
+- Request access token 
+
 
 #### Possible points of failure
 
