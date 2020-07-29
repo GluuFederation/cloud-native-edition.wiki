@@ -348,7 +348,7 @@ curl -k -H 'Authorization: Bearer 1999ddf2-9820-42b8-ad97-e096a48e79a0' -H 'Cont
   - Using a wrong REST API endpoint
   - using a different hostname from one configured from time of deployment
 - UMA mode
-  - 
+  - Testing this..
 
 #### Test paths
 
