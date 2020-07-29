@@ -160,7 +160,7 @@ POD=$(kubectl get po -l APP_NAME=oxauth -o jsonpath="{.items[0].metadata.name}")
 kubectl cp $POD:etc/certs/api-rp.jks api-rp.jks && kubectl cp rp-oxauth-6c8ccb4ff6-hmm2l:etc/certs/api-rp-keys.json api-rp-keys.json
 ```
 
-- Grab the `kid` of the key value whose algorithm - alg - value is `RS256`
+- Grab the `kid` of the key value whose algorithm - alg - value is `RS256`. We can use `jq` here
 ```
 {
     "keys": [
@@ -257,5 +257,30 @@ curl -k https://demoexample.gluu.org/oxauth/restv1/token \
 ```
 - Use the `access_token` to request for a resource. e.g As is in [expected results](#expected-results-2)
 
+#### Test Paths
+- Most of the test paths can be found [references link](#references-1)
+
 #### References.
 - [Oxtrust API guide](https://gluu.org/docs/oxtrust-api/4.1/)
+
+## SAML
+#### Expected results
+
+#### steps
+
+#### Possible points of failure
+
+#### Test paths
+
+#### References
+
+## FIDO
+#### Expected results
+
+#### steps
+
+#### Possible points of failure
+
+#### Test paths
+
+#### References
