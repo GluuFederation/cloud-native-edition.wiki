@@ -1,5 +1,70 @@
 There needs to be a way to test almost all - if not all - scenarios that are possible with Cloud Native Gluu Server. Described below are all Gluu Server services, all possible scenarios for each, test paths and their expected or non-expected results.
 
+## Cache Refresh
+#### Expected results
+- Successful login using external database both with 2FA and with simple authentication
+
+#### steps
+- Enable `cr-rotate` during deployment
+- Request access token from authorization server 
+- Authenticate the request with client credentials
+- Navigate to `Configuration` --> `other custom scripts`
+- Under `Cache Refresh` TAB enable `cache_refresh` script then hit update
+- Navigate to `Configuration` --> `Cache Refresh`
+- Select `Source Backend ldap Servers` TAB hit `add source ldap server` button
+- Add a source server named 'source' with bindDn 'cn=directory manager,o=gluu' with maxCon '1000' with servers '<ldap-server-ip>:1636' with baseDns 'o=gluu;o=site' using ssl 'true'
+- change the `bind dn password` to '<ldap-bind-dn-pass>'
+- Test the connection
+  - if connection is okay, proceed to other configurations
+- Under the tab named 'Customer Backend Key/Attributes'
+- Add a key attribute named 'SAMAccountname'
+- Add object classes for the source ldap server. 
+  - Add an object class named 'top'
+  - Add an object class named 'person'
+  - Add an object class named 'organizationalPerson'
+  - Add an object class named 'user'
+- Add source attributes of the source ldap server
+  - Add source attribute named 'mail'
+  - Add source attribute named 'displayName'
+  - Add source attribute named 'cn'
+  - Add source attribute named 'sn'
+- Under tab named 'Cache Refresh`
+- Map/Add source attributes to destination attributes. i.e `<external-ldap-server>` : `<gluu-ldap-server>`
+  - 'SAMAccountname' : `uid`
+  - 'top'            : `top`
+  - `cn`             : `cn`
+  - `sn`             : `sn`
+  - `mail`           : `mail`
+  - `displayName`    : `displayName`
+- Set `polling interval` to `2` 
+- Set Gluu `Server IP Address` 
+- Enable `Keep external persons`
+- Enable `Cache refresh`
+- Update
+
+##### Testing twilio sms authentication script
+- Navigate to `Configuration`-->`Person Authentication Scripts`
+- Under `twilio_sms` add [Twillio](https://www.twilio.com) configurations
+  - add `twilio_sid`, `twilio_token`, `from_number`
+  - Enable twillio sms script and update
+- Navigate to `Configuration`-->`Manage Authentication`
+- Under `Default Authentication Method` TAB
+  - Set `authentication mode` to `twilio_sms`
+  - Set `oxTrust authentication mode` to `twilio_sms` and update
+- Logout
+- Authenticate with twilio sms OTP
+
+#### Possible points of failure
+- Use of Wrong Twilio configurations' value will result in authentication failure
+
+#### Test paths
+- Coming up
+
+#### References
+- [oxTrust Unit Tests](https://github.com/GluuFederation/oxTrust/blob/master/oxtrust-qa/src/test/java/org/oxtrust/qa/features/CacheRefresh.feature)
+- [AzLabs](http://azlabs.blogspot.com/2019/06/gluu-adldap-synchronization-part-ii.html)
+- [Gluu Docs](https://gluu.org/docs/gluu-server/4.2/user-management/ldap-sync/)
+
 ## OXAUTH 
 - Responsible for authentication.
 
@@ -356,75 +421,7 @@ curl -k -H 'Authorization: Bearer 1999ddf2-9820-42b8-ad97-e096a48e79a0' -H 'Cont
 #### Test paths
 
 #### References
-
-[Gluu Server SCIM docs](https://gluu.org/docs/gluu-server/user-management/scim2)
-
-## Cache Refresh
-### 2FA with Twillio
-
-#### Expected results
-- Successful login using external database with OTP as 2FA
-
-#### steps
-- Enable `cr-rotate` during deployment
-- Request access token from authorization server 
-- Authenticate the request with client credentials
-- Navigate to `Configuration` --> `other custom scripts`
-- Under `Cache Refresh` TAB enable `cache_refresh` script then hit update
-- Navigate to `Configuration` --> `Cache Refresh`
-- Select `Source Backend ldap Servers` TAB hit `add source ldap server` button
-- Add a source server named 'source' with bindDn 'cn=directory manager,o=gluu' with maxCon '1000' with servers '<ldap-server-ip>:1636' with baseDns 'o=gluu;o=site' using ssl 'true'
-- change the `bind dn password` to '<ldap-bind-dn-pass>'
-- Test the connection
-  - if connection is okay, proceed to other configurations
-- Under the tab named 'Customer Backend Key/Attributes'
-- Add a key attribute named 'SAMAccountname'
-- Add object classes for the source ldap server. 
-  - Add an object class named 'top'
-  - Add an object class named 'person'
-  - Add an object class named 'organizationalPerson'
-  - Add an object class named 'user'
-- Add source attributes of the source ldap server
-  - Add source attribute named 'mail'
-  - Add source attribute named 'displayName'
-  - Add source attribute named 'cn'
-  - Add source attribute named 'sn'
-- Under tab named 'Cache Refresh`
-- Map/Add source attributes to destination attributes. i.e `<external-ldap-server>` : `<gluu-ldap-server>`
-  - 'SAMAccountname' : `uid`
-  - 'top'            : `top`
-  - `cn`             : `cn`
-  - `sn`             : `sn`
-  - `mail`           : `mail`
-  - `displayName`    : `displayName`
-- Set `polling interval` to `2` 
-- Set Gluu `Server IP Address` 
-- Enable `Keep external persons`
-- Enable `Cache refresh`
-- Update
-
-##### Testing twilio sms authentication script
-- Navigate to `Configuration`-->`Person Authentication Scripts`
-- Under `twilio_sms` add [Twillio](https://www.twilio.com) configurations
-  - add `twilio_sid`, `twilio_token`, `from_number`
-  - Enable twillio sms script and update
-- Navigate to `Configuration`-->`Manage Authentication`
-- Under `Default Authentication Method` TAB
-  - Set `authentication mode` to `twilio_sms`
-  - Set `oxTrust authentication mode` to `twilio_sms` and update
-- Logout
-- Authenticate with twilio sms OTP
-
-#### Possible points of failure
-- Use of Wrong Twilio configurations' value will result in authentication failure
-
-#### Test paths
-- Coming up
-
-#### References
-[oxTrust Unit Tests](https://github.com/GluuFederation/oxTrust/blob/master/oxtrust-qa/src/test/java/org/oxtrust/qa/features/CacheRefresh.feature)
-[AzLabs](http://azlabs.blogspot.com/2019/06/gluu-adldap-synchronization-part-ii.html)
-[Gluu Docs](https://gluu.org/docs/gluu-server/4.2/user-management/ldap-sync/)
+- [Gluu Server SCIM docs](https://gluu.org/docs/gluu-server/user-management/scim2)
 
 ## FIDO
 #### Expected results
