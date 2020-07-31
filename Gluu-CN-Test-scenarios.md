@@ -30,8 +30,8 @@ There needs to be a way to test almost all - if not all - scenarios that are pos
   - Add source attribute named `sn`
 - Under tab named 'Cache Refresh`
 - Map/Add source attributes to destination attributes. i.e `<external-ldap-server>` : `<gluu-ldap-server>`
-  - 'SAMAccountname' : `uid`
-  - 'top'            : `top`
+  - `SAMAccountname` : `uid`
+  - `top`            : `top`
   - `cn`             : `cn`
   - `sn`             : `sn`
   - `mail`           : `mail`
