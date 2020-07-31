@@ -19,15 +19,15 @@ There needs to be a way to test almost all - if not all - scenarios that are pos
 - Under the tab named 'Customer Backend Key/Attributes'
 - Add a key attribute named 'SAMAccountname'
 - Add object classes for the source ldap server. 
-  - Add an object class named 'top'
-  - Add an object class named 'person'
-  - Add an object class named 'organizationalPerson'
-  - Add an object class named 'user'
+  - Add an object class named `top`
+  - Add an object class named `person`
+  - Add an object class named `organizationalPerson`
+  - Add an object class named `user`
 - Add source attributes of the source ldap server
-  - Add source attribute named 'mail'
-  - Add source attribute named 'displayName'
-  - Add source attribute named 'cn'
-  - Add source attribute named 'sn'
+  - Add source attribute named `mail`
+  - Add source attribute named `displayName`
+  - Add source attribute named `cn`
+  - Add source attribute named `sn`
 - Under tab named 'Cache Refresh`
 - Map/Add source attributes to destination attributes. i.e `<external-ldap-server>` : `<gluu-ldap-server>`
   - 'SAMAccountname' : `uid`
