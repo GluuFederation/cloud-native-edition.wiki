@@ -12,7 +12,7 @@ There needs to be a way to test almost all - if not all - scenarios that are pos
 - Under `Cache Refresh` TAB enable `cache_refresh` script then hit update
 - Navigate to `Configuration` --> `Cache Refresh`
 - Select `Source Backend ldap Servers` TAB hit `add source ldap server` button
-- Add a source server named 'source' with bindDn 'cn=directory manager,o=gluu' with maxCon '1000' with servers '<ldap-server-ip>:1636' with baseDns 'o=gluu;o=site' using ssl 'true'
+- Add a source server named `source` with bindDn `cn=directory manager,o=gluu` with maxCon `1000` with servers `<ldap-server-ip>:1636` with baseDns `o=gluu;o=site` using ssl `true`
 - change the `bind dn password` to '<ldap-bind-dn-pass>'
 - Test the connection
   - if connection is okay, proceed to other configurations
