@@ -153,7 +153,12 @@ This documentation is a draft on how to upgrade from CN 4.2 to 4.5.
         kubectl -n <namespace> apply -f offline-persistence-load.yaml
         ```
         
-1.  Make sure there's no error while running the job before proceeding to next step.
+1.  Make sure there's no error while running the job before proceeding to next step. If there's no error, the job and secret can be deleted safely:
+
+    ```
+    kubectl -n <namespace> delete secret offline-sql-pass
+    kubectl -n <namespace> delete job offline-persistence-load
+    ```
         
 ### Step 3
 
