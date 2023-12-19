@@ -163,7 +163,7 @@ This documentation is a draft on how to upgrade from CN 4.2 to 4.5.
     global:
       gluuPersistenceType: sql
       upgrade:
-        enabled: true
+        enabled: false
     config:
       configmap:
         cnSqlDbName: gluu
