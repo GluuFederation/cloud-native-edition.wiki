@@ -164,7 +164,7 @@ This documentation is a draft on how to upgrade from CN 4.2 to 4.5.
         
 ### Step 3
 
-1.  Switch the persistence by modifying `values.yaml`:
+1.  Switch the persistence by adding the following to the existing `values.yaml`:
 
     ```yaml
     global:
