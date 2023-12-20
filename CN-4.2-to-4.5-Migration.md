@@ -20,6 +20,8 @@ This documentation is a draft on how to upgrade from CN 4.2 to 4.5.
 
     ```yaml
     global:
+      jackrabbit:
+        enabled: true
       upgrade:
         enabled: true
         sourceVersion: "4.2"
