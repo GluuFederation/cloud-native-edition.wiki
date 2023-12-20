@@ -188,4 +188,6 @@ This documentation is a draft on how to upgrade from CN 4.2 to 4.5.
 
 ## Known Issues
 
+1.  Interception scripts are not upgraded automatically. They need to be upgraded manually.
+
 ## Troubleshooting
