@@ -188,6 +188,14 @@ This documentation is a draft on how to upgrade from CN 4.2 to 4.5.
 
 ## Known Issues
 
+1.  During upgrade from 4.2 to 4.5, helm command throws the following message:
+
+    ```
+    Error: UPGRADE FAILED: cannot patch "gluu-config" with kind Job: Job.batch "gluu-config" is invalid: spec.template: 
+    Invalid value: core.PodTemplateSpec{ObjectMeta:v1.ObjectMeta{Name:"config-job", GenerateName:"", Namespace:""
+    ```
+
+    The upgrade itself is running though.
 1.  Interception scripts are not upgraded automatically. They need to be upgraded manually.
 
 ## Troubleshooting
