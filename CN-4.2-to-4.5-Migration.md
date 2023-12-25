@@ -62,7 +62,6 @@ This documentation is a draft on how to upgrade from CN 4.2 to 4.5.
     kubectl -n <namespace> create cm custom-metric-ldif --from-file=custom_ldif/03_metric.ldif
     ```
     
-    __TODO__: how to mount huge `.ldif` file?
     
 1.  Prepare Postgres database for migration (e.g. using Helm chart):
 
@@ -74,7 +73,7 @@ This documentation is a draft on how to upgrade from CN 4.2 to 4.5.
     
     Take notes about the values above as we will need them in next sections.
     
-1.  Migrating entries from `.ldif` files may take awhile, hence we will migrating them offline using a separate k8s job.
+1.  Migrating entries from `.ldif` files may take a while, hence we will be migrating them offline using a separate k8s job.
 
     1.  Create `sql_password` file to store password for Postgres user and save it into secret:
 
@@ -148,19 +147,57 @@ This documentation is a draft on how to upgrade from CN 4.2 to 4.5.
                     - name: GLUU_SQL_DB_SCHEMA
                       value: "public" # [default value] adjust according to your setup
         ```
-        
-    1.  Deploy the job:
+     If the ldif file is larger then 1MB:
+
+    - Create a file named `mycustomldif.sh` which basically  contains instructions to pull the ldif file:
+
+      ```
+        #!/bin/sh
+        # This script will pull the ldif file from a remote location
+        # and place it in the correct location for the Persistence job to use it
+        mkdir -p /app/custom_ldif 
+        wget -O /app/custom_ldif/01_gluu.ldif https://<ldif-file-location/01_gluu.ldif
+      ```
+
+    - Create a configmap:
+      `kubectl -n <namespace> create cm my-custom-ldif --from-file=mycustomldif.sh`
+
+    -  Edit the job yaml to mount the configmap:
+        ```
+          volumes:
+            - name: my-custom-ldif
+              configMap:
+                defaultMode: 493
+                name: my-custom-ldif    
+          containers: 
+            - name: offline-persistence-load
+              command:
+              - tini
+              - -g
+              - --
+              - /bin/sh
+              - -c
+              - |
+                /tmp/mycustomldif.sh
+              image: gluufederation/persistence:4.5.3_dev
+              volumeMounts:
+                - name: my-custom-ldif
+                  mountPath: /tmp/mycustomldif.sh
+                  subPath: mycustomldif.sh
+        ```       
+    
+  1.  Deploy the job:
 
         ```
         kubectl -n <namespace> apply -f offline-persistence-load.yaml
         ```
-        
-1.  Make sure there's no error while running the job before proceeding to next step. If there's no error, the job and secret can be deleted safely:
+    
+  1.  Make sure there's no error while running the job before proceeding to the next step. If there's no error, the job and secret can be deleted safely:
 
-    ```
-    kubectl -n <namespace> delete secret offline-sql-pass
-    kubectl -n <namespace> delete job offline-persistence-load
-    ```
+      ```
+      kubectl -n <namespace> delete secret offline-sql-pass
+      kubectl -n <namespace> delete job offline-persistence-load
+      ```
         
 ### Step 3
 
