@@ -10,6 +10,8 @@ This documentation is a draft on how to upgrade from CN 4.2 to 4.5.
 
 ### Step 1
 
+1.  Make sure the ownership of the opendj volume is `1000:1000`. For example you can run:
+   `chown -R 1000:1000 /path/of/volume`
 1.  Backup persistence entries as the process is not reversible.
 
 1.  Backup existing `values.yaml` (used in Gluu 4.2 installation) as `values-4.2.yaml`.
